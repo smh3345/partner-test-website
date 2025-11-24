@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>情侣占有欲测评</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff8e8e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .question {
+            margin-bottom: 30px;
+        }
+        
+        .question h2 {
+            font-size: 1.5rem;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+        }
+        
+        .option:hover {
+            background: #e9ecef;
+            transform: translateY(-2px);
+        }
+        
+        .option.selected {
+            background: #ff6b6b;
+            color: white;
+            border-color: #ff6b6b;
+        }
+        
+        .option-number {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            width: 30px;
+            height: 30px;
+            background: #dee2e6;
+            border-radius: 50%;
+            margin-right: 15px;
+            font-weight: bold;
+        }
+        
+        .option.selected .option-number {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            margin: 30px 0;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff8e8e 100%);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-prev {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-next {
+            background: #ff6b6b;
+            color: white;
+        }
+        
+        .btn-restart {
+            background: #ff6b6b;
+            color: white;
+            margin-top: 20px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        button:disabled {
+            background: #adb5bd;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .result {
+            text-align: center;
+            padding: 20px 0;
+        }
+        
+        .result h2 {
+            font-size: 2rem;
+            color: #ff6b6b;
+            margin-bottom: 20px;
+        }
+        
+        .result-level {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 10px;
+        }
+        
+        .result-description {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            text-align: left;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        
+        .suggestion {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            text-align: left;
+            background: #e7f5ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .score {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #ff6b6b;
+            margin: 20px 0;
+        }
+        
+        .heart {
+            color: #ff6b6b;
+            font-size: 2rem;
+            margin: 0 5px;
+        }
+        
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .question h2 {
+                font-size: 1.3rem;
+            }
+            
+            .option {
+                padding: 12px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>情侣占有欲测评</h1>
+            <p>了解你在恋爱关系中的占有欲程度，促进更健康的亲密关系</p>
+        </div>
+        
+        <div class="content">
+            <!-- 欢迎页面 -->
+            <div id="welcome-screen" class="screen active">
+                <div class="question">
+                    <h2>欢迎参加情侣占有欲测评</h2>
+                    <p style="line-height: 1.6; margin-bottom: 20px;">
+                        本测评将帮助你了解自己在恋爱关系中的占有欲程度。通过回答15个问题，你将获得个性化的分析报告，帮助你认识自己的情感模式，促进更健康的亲密关系。
+                    </p>
+                    <p style="line-height: 1.6; margin-bottom: 20px;">
+                        请根据你的真实感受和实际情况选择最符合的选项。测评结果仅供参考，不能替代专业心理咨询。
+                    </p>
+                </div>
+                <div style="text-align: center;">
+                    <button id="start-btn" class="btn-next">开始测评</button>
+                </div>
+            </div>
+            
+            <!-- 问题页面 -->
+            <div id="question-screen" class="screen">
+                <div class="progress-bar">
+                    <div class="progress" id="progress"></div>
+                </div>
+                <div class="question">
+                    <h2 id="question-text"></h2>
+                    <div class="options" id="options-container"></div>
+                </div>
+                <div class="buttons">
+                    <button id="prev-btn" class="btn-prev" disabled>上一题</button>
+                    <button id="next-btn" class="btn-next" disabled>下一题</button>
+                </div>
+            </div>
+            
+            <!-- 结果页面 -->
+            <div id="result-screen" class="screen">
+                <div class="result">
+                    <h2>测评结果</h2>
+                    <div class="score" id="score"></div>
+                    <div class="result-level" id="result-level"></div>
+                    <div class="result-description" id="result-description"></div>
+                    <div class="suggestion" id="suggestion"></div>
+                    <button id="restart-btn" class="btn-restart">重新测评</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 测评问题
+        const questions = [
+            {
+                text: "当你的伴侣与异性朋友单独相处时，你的感受是？",
+                options: [
+                    "完全没问题，信任是关系的基础",
+                    "有点不舒服，但不会表现出来",
+                    "会明确表达我的不满",
+                    "绝对无法接受，会立即阻止"
+                ],
+                scores: [1, 2, 3, 4]
+            },
+            {
+                text: "你会经常查看伴侣的手机吗？",
+                options: [
+                    "从不，尊重对方的隐私",
+                    "偶尔，但会先征得同意",
+                    "有时会偷偷查看",
+                    "经常检查，认为这是了解对方的方式"
+                ],
+                scores: [1, 2, 3, 4]
+            },
+            {
+                text: "伴侣在社交媒体上关注了很多异性，你的反应是？",
+                options: [
+                    "完全不在意",
+                    "有点好奇，但不会干涉",
+                    "会询问原因并要求减少关注",
+                    "强烈要求取消关注"
+                ],
+                scores: [1, 2, 3, 4]
+            },
+            {
+                text: "伴侣与前任保持联系，你的态度是？",
+                options: [
+                    "可以接受，只要保持适当距离",
+                    "有点介意，但尊重对方的决定",
+                    "会明确表示反对",
+                    "绝对不能接受，会要求断绝联系"
+                ],
+                scores: [1, 2, 3, 4]
+            },
+            {
+                text: "你希望伴侣把所有空闲时间都留给你吗？",
+                options: [
+                    "不，每个人都需要独立空间",
+                    "希望大部分时间在一起，但也尊重个人空间",
+                    "希望尽可能多的时间在一起",
+                    "是的，认为伴侣的时间应该全部属于我"
+                ],
+                scores: [1, 2, 3, 4]
+            },
+            {
+                text: "当伴侣赞美其他异性时，你的反应是？",
+                options: [
+                    "一起欣赏，没有特别感觉",
+                    "有点吃醋，但不会表现出来",
+                    "会明确表达不满",
+                    "会生气并质疑伴侣的感情"
+                ],
+                scores: [1, 2, 3, 4]
+            },
+            {
+                text: "你会要求伴侣报告行踪吗？",
+                options: [
+                    "从不，信任对方",
+                    "偶尔会询问，但不是强制要求",
+                    "经常要求对方报告",
+                    "必须随时知道对方在哪里、在做什么"
+                ],
+                scores: [1, 2, 3, 4]
+            },
+            {
+                text: "伴侣与同事/同学有工作/学习外的社交活动，你的态度是？",
+                options: [
+                    "完全支持，社交是正常的",
+                    "可以接受，但希望提前告知",
+                    "不太乐意，会表达担忧",
+                    "坚决反对，认为没必要"
+                ],
+                scores: [1, 2, 3, 4]
+            },
+            {
+                text: "你会在伴侣的社交账号上宣示主权吗？",
+                options: [
+                    "不会，觉得没必要",
+                    "偶尔会发布合照",
+                    "经常发布亲密内容，表明关系",
+                    "会刻意发布内容，警告其他异性"
+                ],
+                scores: [1, 2, 3, 4]
+            },
+            {
+                text: "当伴侣与异性有工作往来时，你的态度是？",
+                options: [
+                    "完全理解，这是正常的工作需要",
+                    "可以接受，但希望保持距离",
+                    "会密切关注，感到不安",
+                    "会想办法干预或阻止"
+                ],
+                scores: [1, 2, 3, 4]
+            },
+            {
+                text: "你会因为伴侣与异性互动而争吵吗？",
+                options: [
+                    "从不",
+                    "很少，只有在意的情况下",
+                    "有时会",
+                    "经常因此争吵"
+                ],
+                scores: [1, 2, 3, 4]
+            },
+            {
+                text: "你希望伴侣的社交圈以你为中心吗？",
+                options: [
+                    "不，尊重对方的独立社交圈",
+                    "希望融入对方的社交圈，但不强求",
+                    "希望对方的社交活动都包含我",
+                    "要求对方以我为中心，减少其他社交"
+                ],
+                scores: [1, 2, 3, 4]
+            },
+            {
+                text: "当伴侣收到异性礼物时，你的反应是？",
+                options: [
+                    "不在意，可能是普通礼物",
+                    "会询问来源，但不会过度反应",
+                    "会感到不安，要求解释",
+                    "会生气，并要求处理掉礼物"
+                ],
+                scores: [1, 2, 3, 4]
+            },
+            {
+                text: "你会干涉伴侣的穿衣打扮吗？",
+                options: [
+                    "从不，尊重对方的审美",
+                    "偶尔会提建议，但尊重对方选择",
+                    "会明确表达不喜欢某些穿着",
+                    "会要求对方按照我的喜好穿衣"
+                ],
+                scores: [1, 2, 3, 4]
+            },
+            {
+                text: "你认为健康的恋爱关系应该是什么样？",
+                options: [
+                    "彼此信任，保持适度独立",
+                    "亲密但有各自空间",
+                    "紧密相连，分享一切",
+                    "完全占有，彼此属于对方"
+                ],
+                scores: [1, 2, 3, 4]
+            }
+        ];
+
+        // 测评结果等级和描述
+        const resultLevels = [
+            {
+                minScore: 15,
+                maxScore: 25,
+                level: "健康独立型",
+                description: "你在恋爱关系中保持健康的独立性和信任感。你尊重伴侣的个人空间和隐私，不会过度干涉对方的社交和生活。这种平衡的态度有助于建立长久稳定的亲密关系。",
+                suggestion: "继续保持这种健康的相处模式，同时注意与伴侣保持良好沟通，及时表达自己的感受和需求。"
+            },
+            {
+                minScore: 26,
+                maxScore: 35,
+                level: "适度关注型",
+                description: "你对伴侣有一定的关注和在意，但通常能够保持理性。偶尔会有吃醋或不安的情绪，但不会过度表现或控制对方。这种程度的情感投入是大多数健康关系的表现。",
+                suggestion: "可以适当表达自己的感受，但要注意方式方法，避免让伴侣感到压力。信任是关系的基石，多与伴侣沟通你的安全感需求。"
+            },
+            {
+                minScore: 36,
+                maxScore: 45,
+                level: "较强占有型",
+                description: "你在恋爱关系中表现出较强的占有欲，常常希望掌控伴侣的行踪和社交活动。这种态度可能源于不安全感或过度投入，有时会让伴侣感到压力和束缚。",
+                suggestion: "尝试信任伴侣，给予彼此更多空间。培养自己的兴趣爱好和社交圈，减少对关系的过度关注。如果不安感强烈，可以考虑与伴侣或专业人士探讨根源。"
+            },
+            {
+                minScore: 46,
+                maxScore: 60,
+                level: "过度控制型",
+                description: "你的占有欲较强，可能已经影响到关系的健康发展。过度控制和要求可能让伴侣感到窒息，不利于建立平等、尊重的亲密关系。这种模式往往源于深层次的不安全感。",
+                suggestion: "认真反思自己的行为模式，考虑寻求专业心理咨询帮助。学习建立健康的边界，尊重伴侣的独立性。信任和空间是爱情长久的关键。"
+            }
+        ];
+
+        // DOM元素
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const questionScreen = document.getElementById('question-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const progressBar = document.getElementById('progress');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const startBtn = document.getElementById('start-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const scoreElement = document.getElementById('score');
+        const resultLevelElement = document.getElementById('result-level');
+        const resultDescriptionElement = document.getElementById('result-description');
+        const suggestionElement = document.getElementById('suggestion');
+
+        // 测评状态
+        let currentQuestion = 0;
+        let answers = [];
+        let totalScore = 0;
+
+        // 初始化测评
+        function initTest() {
+            currentQuestion = 0;
+            answers = [];
+            totalScore = 0;
+            updateProgress();
+            showQuestion();
+        }
+
+        // 显示当前问题
+        function showQuestion() {
+            const question = questions[currentQuestion];
+            questionText.textContent = `第${currentQuestion + 1}题：${question.text}`;
+            
+            optionsContainer.innerHTML = '';
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                if (answers[currentQuestion] === index) {
+                    optionElement.classList.add('selected');
+                }
+                
+                optionElement.innerHTML = `
+                    <span class="option-number">${index + 1}</span>
+                    ${option}
+                `;
+                
+                optionElement.addEventListener('click', () => selectOption(index));
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            updateButtons();
+        }
+
+        // 选择选项
+        function selectOption(optionIndex) {
+            answers[currentQuestion] = optionIndex;
+            showQuestion();
+            
+            // 自动跳转到下一题（如果不是最后一题）
+            if (currentQuestion < questions.length - 1) {
+                setTimeout(() => {
+                    nextQuestion();
+                }, 500);
+            } else {
+                // 如果是最后一题，启用下一题按钮（变为提交按钮）
+                nextBtn.disabled = false;
+                nextBtn.textContent = '查看结果';
+            }
+        }
+
+        // 更新进度条
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+        }
+
+        // 更新按钮状态
+        function updateButtons() {
+            prevBtn.disabled = currentQuestion === 0;
+            
+            // 如果当前问题已回答，启用下一题按钮
+            nextBtn.disabled = answers[currentQuestion] === undefined;
+            
+            // 如果是最后一题，改变按钮文本
+            if (currentQuestion === questions.length - 1) {
+                nextBtn.textContent = '查看结果';
+            } else {
+                nextBtn.textContent = '下一题';
+            }
+        }
+
+        // 下一题
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                updateProgress();
+                showQuestion();
+            } else {
+                // 如果是最后一题，计算分数并显示结果
+                calculateResult();
+                showResult();
+            }
+        }
+
+        // 上一题
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                updateProgress();
+                showQuestion();
+            }
+        }
+
+        // 计算测评结果
+        function calculateResult() {
+            totalScore = 0;
+            answers.forEach((answerIndex, questionIndex) => {
+                if (answerIndex !== undefined) {
+                    totalScore += questions[questionIndex].scores[answerIndex];
+                }
+            });
+        }
+
+        // 显示结果
+        function showResult() {
+            questionScreen.classList.remove('active');
+            resultScreen.classList.add('active');
+            
+            scoreElement.textContent = `${totalScore}分`;
+            
+            // 根据分数确定结果等级
+            let result = resultLevels[0];
+            for (let i = 0; i < resultLevels.length; i++) {
+                if (totalScore >= resultLevels[i].minScore && totalScore <= resultLevels[i].maxScore) {
+                    result = resultLevels[i];
+                    break;
+                }
+            }
+            
+            resultLevelElement.textContent = result.level;
+            resultDescriptionElement.textContent = result.description;
+            suggestionElement.textContent = result.suggestion;
+        }
+
+        // 重新开始测评
+        function restartTest() {
+            resultScreen.classList.remove('active');
+            welcomeScreen.classList.add('active');
+        }
+
+        // 开始测评
+        function startTest() {
+            welcomeScreen.classList.remove('active');
+            questionScreen.classList.add('active');
+            initTest();
+        }
+
+        // 事件监听
+        startBtn.addEventListener('click', startTest);
+        restartBtn.addEventListener('click', restartTest);
+        prevBtn.addEventListener('click', prevQuestion);
+        nextBtn.addEventListener('click', nextQuestion);
+    </script>
+</body>
+</html>
